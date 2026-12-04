@@ -37,7 +37,14 @@ def connect_to_running_etabs() -> tuple[Any, Any]:
         )
 
     try:
+        import warnings
         import comtypes.client  # type: ignore[import-not-found]
+
+        warnings.filterwarnings(
+            "ignore",
+            message=".*eHingeDistributionType_EqualSpacing.*",
+            category=UserWarning,
+        )
     except ImportError as exc:
         raise ETABSConnectionError(
             "The 'comtypes' package is required to connect to ETABS. "
@@ -55,7 +62,6 @@ def connect_to_running_etabs() -> tuple[Any, Any]:
 
             helper = helper.QueryInterface(etabs_v1.cHelper)
         except Exception:
-            # Late-bound dispatch also works if type library isn't generated yet
             pass
         etabs_object = helper.GetObject("CSI.ETABS.API.ETABSObject")
     except Exception as exc:
@@ -69,9 +75,13 @@ def connect_to_running_etabs() -> tuple[Any, Any]:
             last_error = exc
 
     if etabs_object is None:
+        detail = f"\n\nCOM details: {last_error}" if last_error else ""
         raise ETABSConnectionError(
-            "Could not attach to a running ETABS instance (v19-v24). "
-            "Ensure ETABS is open with a model loaded."
+            "Could not attach to a running ETABS instance (v19-v24).\n"
+            "1. Ensure ETABS is open with a model loaded.\n"
+            "2. Ensure ETABS and this Python terminal have the SAME privilege level "
+            "(do not run one as Administrator and the other as a standard user)."
+            f"{detail}"
         ) from last_error
 
     try:

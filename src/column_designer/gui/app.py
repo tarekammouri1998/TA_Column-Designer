@@ -129,6 +129,12 @@ QTabBar::tab:selected {
     color: #38bdf8;
     border-bottom-color: #1e293b;
 }
+QMessageBox {
+    background-color: #1e293b;
+}
+QMessageBox QLabel {
+    color: #e2e8f0;
+}
 """
 
 
